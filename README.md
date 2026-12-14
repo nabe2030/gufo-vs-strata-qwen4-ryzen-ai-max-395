@@ -50,7 +50,7 @@ Each Strata configuration was measured with the optimization **off**, **EXACT**,
 
 ### 1. Short queries during a long request
 
-A ~515K-token ledger was sent as one request asking for three values from different places in it (thinking `high`). Five seconds later, and then every 30 seconds, a short query was sent (thinking off). We measured each short query's time to first token. Both engines were configured for two concurrent requests, with a 524,288-token context. Strata was run with the optimization off.
+A ~515K-token ledger was sent as one request asking for three values from different places in it (thinking `high`). Five seconds later, and then every 30 seconds, a short query was sent (thinking off). We measured each short query's time to first token. Both engines were configured for two concurrent requests, with a 524,288-token context. Strata was run with the optimization off. The test script is [`scripts/mixed.py`](scripts/mixed.py).
 
 ![Long request and short queries](figs/fig4_long_and_short.png)
 
@@ -206,4 +206,4 @@ Based on these results, our lab (IoT Media Laboratory) now runs Gufo 0.42.0 with
 - **JamC-QA:** test split (2,309 questions), 3-shot from the dev split, `max_tokens=8`, temperature 0, thinking off, scored by the leading choice number. One run per configuration.
 - **Section 1:** one run per configuration, context 524,288, KV fp16. Long request: thinking `high`, `max_tokens=1024`. Short queries: thinking off, `max_tokens=32`. Time to first token is measured on the first content token (Gufo sends a role-only event first).
 
-Figures were generated with [`scripts/make_figs.py`](scripts/make_figs.py).
+All measurements, including configurations not shown above, are in [`data/results.md`](data/results.md). Figures were generated with [`scripts/make_figs.py`](scripts/make_figs.py).
