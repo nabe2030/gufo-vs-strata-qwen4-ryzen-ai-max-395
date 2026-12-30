@@ -53,10 +53,10 @@ bars("fig2_prompt","Prompt processing speed (~13K-token prompt)","Input tok/s (l
  save("fig3_mixed",bot+72+40,g+m)}
 // fig 4: two panels, same rows
 {const rows=["Default settings (EXACT, KV int8)",["GGUF",null,67.1,null,2047],["Compact",null,60.5,null,1934],["Balanced",null,57.1,null,1854],["Ultra",null,55.6,null,1860],"Compact, Dec 13 vs now (KV fp16)",["EXACT",63.4,60.1,770,1399],["FAST (output changes)",71.7,62.0,1491,1907]];
- const P=[[190,520,80,20,"Token generation","Output tok/s",1],[620,950,2400,600,"Prompt processing (~13K tokens)","Input tok/s",0]];
+ const P=[[280,560,80,20,"Token generation","Output tok/s",1],[640,950,2400,600,"Prompt processing (~13K tokens)","Input tok/s",0]];
  let y=136,m="",g="";
  for(const w of rows){if(typeof w==="string"){y+=8;m+=t(24,y+16,w,{b:1});y+=28;continue}
-  const mid=y+18;m+=t(176,mid+5,w[0],{a:"end"});
+  const mid=y+18;m+=t(P[0][0]-14,mid+5,w[0],{a:"end"});
   P.forEach(([L,R,max,,,,dec],i)=>{const o=w[1+2*i],n=w[2+2*i],X=v=>L+(R-L)*v/max,q=v=>dec?v.toFixed(1):f(v);
    if(o==null)m+=bar(L,mid-9,X(n)-L,18,S)+t(X(n)+8,mid+5,q(n),{b:1});
    else m+=t(X(o)+8,y+9,q(o),{z:12,c:SUB})+bar(L,y+1,X(o)-L,10,OLD)+bar(L,y+13,X(n)-L,18,S)+t(X(n)+8,y+28,q(n),{b:1})});
