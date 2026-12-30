@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Figures for "Gufo 0.42 vs Strata 0.2.30 on Ryzen AI Max+ 395 (Linux)".
-All numbers come from data/results.md."""
+All numbers come from data/results-2026-12-13.md."""
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -14,7 +14,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 GUFO, OFF, EXACT, FAST = "#ee7fac", "#257de0", "#f47230", "#00b894"
 INK, SUB, GRID = "#191919", "#666666", "#e4e4e4"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figs")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figs", "2026-12-13")
 os.makedirs(OUT, exist_ok=True)
 
 FORMS = ["Strata\nGGUF (UD-Q4_K_XL)", "Strata\nCompact", "Strata\nBalanced", "Strata\nUltra"]
