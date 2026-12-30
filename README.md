@@ -30,7 +30,7 @@ We run the same model, Qwen4-35B-A3B, from the same GGUF file (Unsloth `UD-Q4_K_
 
 1. **Use 0.2.46 or later, and skip 0.2.45.** According to the release notes, 0.2.45 shipped a ROCm library that crashes Linux AMD engines at startup, and 0.2.46 replaces it.
 2. **For one request at a time, keep the defaults.** You no longer need `--no-prefill-borrow`, `--mmap-experts` or `STRATA_UMA_RESERVE_GIB=0`. We measured it on a 96 GB GPU / 32 GB system BIOS split: all 10,240 experts were in VRAM.
-3. **For two slots with a long context, check where the experts are.** With two 524K slots and Compact, the engine still sized its cache from system RAM: 24% of the experts stayed out of VRAM while 59 GiB of it was free. Look for `slots=` in the engine's `strata start:` log line; `10240/10240/10240` means everything is in VRAM. Our GGUF runs at the same size set `STRATA_UMA_RESERVE_GIB=0` with `--no-prefill-borrow --mmap-experts`, and all experts were in VRAM.
+3. **For two slots with a long context, check where the experts are.** With two 524K slots and Compact, the engine still sized its cache from system RAM: 24% of the experts stayed out of VRAM while 59 GiB of it was free. Look for `slots=` in the engine's `strata start:` log line; `10240/10240/10240` means everything is in VRAM. If it shows fewer, set `STRATA_UMA_RESERVE_GIB=0`: with it, all Compact experts were in VRAM. With two 262K slots the problem does not occur. It is tracked in [Strata #12545](https://github.com/Niko1221/Strata/issues/12545).
 4. **There is little reason to use FAST.** With the default int8 KV cache, EXACT already reads prompts as fast as FAST with fp16. FAST generated tokens 4% faster, but it changes the output.
 
 ## Setup
@@ -97,7 +97,7 @@ We sent one ~515K-token request asking for three values from a ledger. Five seco
 
 Strata's waits are shorter than before because the long prompt is read faster. The pattern is the same: in the source of 0.2.46, a long request still gives way at most twice by default, so the third short query waits for the prompt to finish. This is tracked in [Strata #9740](https://github.com/Niko1221/Strata/issues/9740).
 
-On Dec 13, no short query got through while Compact was reading. Now that Compact runs on the main engine, the first two do. The Compact time is not a best case, because 24% of its experts were in system RAM (see [the setup notes](#running-strata-on-linux-with-a-ryzen-ai-max-395)).
+On Dec 13, no short query got through while Compact was reading. Now that Compact runs on the main engine, the first two do. In the Compact run, 24% of the experts were in system RAM (see [the setup notes](#running-strata-on-linux-with-a-ryzen-ai-max-395)). We repeated it with a [candidate fix](https://github.com/MarrasFederico/Strata/commit/4aea35955dd96cdd2b9a8f2bfa8e0a1bec73d06d) that puts all of them in VRAM. It took 494 s instead of 502 s, too small a difference to call from one run each, and short queries still waited from the third one on.
 
 ### 4. Strata's own `.strata` formats
 
@@ -145,7 +145,8 @@ On 0.2.30, Strata described a trade-show booth as "vegetables and fruit in a ref
 
 | Finding | Report | Status on 2026-12-30 |
 |---|---|---|
-| Experts not placed in VRAM with a 96 GB GPU carve-out on Linux | [Strata #9719](https://github.com/Niko1221/Strata/issues/9719) | Closed as fixed in 0.2.45. Confirmed on 0.2.46 for one request at a time; still happened with two 524K slots |
+| Experts not placed in VRAM with a 96 GB GPU carve-out on Linux | [Strata #9719](https://github.com/Niko1221/Strata/issues/9719) | Closed as fixed in 0.2.45. Confirmed on 0.2.46 for one request at a time |
+| Same problem with two 524K slots | [Strata #12545](https://github.com/Niko1221/Strata/issues/12545) | Open. A [candidate fix](https://github.com/MarrasFederico/Strata/commit/4aea35955dd96cdd2b9a8f2bfa8e0a1bec73d06d) worked in our test; not in a release yet |
 | CPU vision encoder with int8 KV cache misdescribes a photo | [Strata #9720](https://github.com/Niko1221/Strata/issues/9720) | Open. No longer reproduces for us |
 | `</think>` left in `.strata` responses with thinking off | [Strata #9721](https://github.com/Niko1221/Strata/issues/9721) | Open. Still reproduces |
 | Short requests wait during a long prefill | [Strata #9740](https://github.com/Niko1221/Strata/issues/9740) | Open. Still happens from the third request on |
