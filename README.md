@@ -37,7 +37,7 @@ We run the same model, Qwen4-35B-A3B, from the same GGUF file (Unsloth `UD-Q4_K_
 
 | | Gufo | Strata |
 |---|---|---|
-| Version | 0.45.0 (`3b440f2`), official runtime image | 0.2.46 (`d49c2f1`), engine 0.1.98 |
+| Version | 0.45.0 (`3b440f2`), official runtime image | 0.2.46 (`d339af1`), engine 0.1.98 |
 | Model file | Unsloth `UD-Q4_K_XL` | same file; also Compact, Balanced, Ultra (`.strata`) |
 | Drafting | MTP | MTP |
 
